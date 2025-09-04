@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ping Pong Game</title>
+  <style>
+    body {
+      margin: 0;
+      background: rgb(66, 66, 66);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    canvas {
+      background: #000;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="800" height="500"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Jogador e computador
+    const paddleHeight = 100;
+    const paddleWidth = 10;
+    let playerY = canvas.height / 2 - paddleHeight / 2;
+    let computerY = canvas.height / 2 - paddleHeight / 2;
+
+    // Bola
+    let ballX = canvas.width / 2;
+    let ballY = canvas.height / 2;
+    let ballSpeedX = 10;
+    let ballSpeedY = 10;
+    const ballRadius = 10;
+
+    // Input do jogador
+    document.addEventListener("keydown", function(e) {
+      const key = e.key;
+      if (key === "ArrowUp" && playerY > 0) {
+        playerY -= 100;
+      } else if (key === "ArrowDown" && playerY < canvas.height - paddleHeight) {
+        playerY += 100;
+      }
+    });
+
+    function drawRect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    function drawCircle(x, y, r, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function resetBall() {
+      ballX = canvas.width / 2;
+      ballY = canvas.height / 2;
+      ballSpeedX = -ballSpeedX;
+      ballSpeedY = 10;
+    }
+
+    function update() {
+      // Movimento da bola
+      ballX += ballSpeedX;
+      ballY += ballSpeedY;
+
+      // Rebote na parede superior/inferior
+      if (ballY + ballRadius > canvas.height || ballY - ballRadius < 0) {
+        ballSpeedY = -ballSpeedY;
+      }
+
+      // Movimento do computador (IA simples)
+      let computerCenter = computerY + paddleHeight / 2;
+      if (computerCenter < ballY - 35) {
+        computerY += 6;
+      } else if (computerCenter > ballY + 35) {
+        computerY -= 6;
+      }
+
+      // Colisão com o jogador
+      if (
+        ballX - ballRadius < paddleWidth &&
+        ballY > playerY &&
+        ballY < playerY + paddleHeight
+      ) {
+        ballSpeedX = -ballSpeedX;
+      }
+
+      // Colisão com o computador
+      if (
+        ballX + ballRadius > canvas.width - paddleWidth &&
+        ballY > computerY &&
+        ballY < computerY + paddleHeight
+      ) {
+        ballSpeedX = -ballSpeedX;
+      }
+
+      // Ponto: jogador perdeu
+      if (ballX < 0) {
+        alert("Você perdeu!");
+        resetBall();
+      }
+
+      // Ponto: jogador ganhou
+      if (ballX > canvas.width) {
+        alert("Você ganhou!");
+        resetBall();
+      }
+    }
+
+    function draw() {
+      // Limpar tela
+      drawRect(0, 0, canvas.width, canvas.height, "black");
+
+      // Jogador
+      drawRect(0, playerY, paddleWidth, paddleHeight, "white");
+
+      // Computador
+      drawRect(canvas.width - paddleWidth, computerY, paddleWidth, paddleHeight, "white");
+
+      // Bola
+      drawCircle(ballX, ballY, ballRadius, "white");
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+    }
+
+    setInterval(gameLoop, 1000 / 60); // 60 FPS
+  </script>
+</body>
+</html>
